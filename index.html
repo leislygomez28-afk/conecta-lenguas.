@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Conecta Lenguas PRO</title>
+<style>
+  body { font-family: sans-serif; text-align: center; background: #f4f6ff; }
+  .container { margin: 50px auto; background: white; width: 80%; max-width: 500px; padding: 20px; border-radius: 15px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); }
+  button { display: block; width: 100%; margin: 10px auto; padding: 12px; cursor: pointer; border: none; border-radius: 8px; background-color: #4A90E2; color: white; }
+  input { padding: 10px; width: 80%; margin-bottom: 10px; }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <h2 id="bienvenida">Conecta Lenguas PRO</h2>
+  <div id="login">
+    <input type="text" id="usuario" placeholder="Tu nombre">
+    <button onclick="login()">Entrar</button>
+  </div>
+  <div id="quiz" style="display:none;">
+    <p id="progreso"></p>
+    <h3 id="pregunta"></h3>
+    <button onclick="responder(0)" id="btnA"></button>
+    <button onclick="responder(1)" id="btnB"></button>
+    <button onclick="responder(2)" id="btnC"></button>
+    <p>Tiempo: <span id="tiempo" style="color:red;">45</span>s</p>
+  </div>
+  <div id="resultados" style="display:none;">
+    <h2 id="puntajeFinal"></h2>
+    <h3 id="nivel"></h3>
+    <button onclick="location.reload()">Reiniciar</button>
+  </div>
+</div>
+
+<script>
+let preguntas = [
+  ["Apple (Ingles)", "Manzana", "Casa", "Libro"],
+  ["House (Ingles)", "Casa", "Perro", "Carro"],
+  ["Chat (Frances)", "Gato", "Perro", "Caballo"],
+  ["Maison (Frances)", "Casa", "Escuela", "Trabajo"],
+  ["Pain (Frances)", "Pan", "Vino", "Queso"]
+];
+
+let indice = 0; let puntaje = 0; let tiempo = 45; let timer; let opcionesActuales = [];
+
+function login(){
+  let user = document.getElementById("usuario").value;
+  if(user.trim() === "") { alert("Escribe tu nombre"); return; }
+  document.getElementById("bienvenida").innerText = "¡Suerte, " + user + "!";
+  document.getElementById("login").style.display = "none";
+  document.getElementById("quiz").style.display = "block";
+  mostrarPregunta();
+  iniciarTiempo();
+}
+
+function mostrarPregunta(){
+  let p = preguntas[indice];
+  opcionesActuales = [p[1], p[2], p[3]].sort(() => Math.random() - 0.5);
+  document.getElementById("progreso").innerText = "Pregunta " + (indice + 1) + " de " + preguntas.length;
+  document.getElementById("pregunta").innerText = "Que significa '" + p[0] + "'?";
+  document.getElementById("btnA").innerText = opcionesActuales[0];
+  document.getElementById("btnB").innerText = opcionesActuales[1];
+  document.getElementById("btnC").innerText = opcionesActuales[2];
+}
+
+function responder(op){
+  if(opcionesActuales[op] === preguntas[indice][1]) puntaje += 10;
+  indice++;
+  if(indice >= preguntas.length) mostrarResultados();
+  else mostrarPregunta();
+}
+
+function iniciarTiempo(){
+  timer = setInterval(() => {
+    tiempo--;
+    document.getElementById("tiempo").innerText = tiempo;
+    if(tiempo <= 0) mostrarResultados();
+  }, 1000);
+}
+
+function mostrarResultados(){
+  clearInterval(timer);
+  document.getElementById("quiz").style.display = "none";
+  document.getElementById("resultados").style.display = "block";
+  document.getElementById("puntajeFinal").innerText = "Puntos: " + puntaje;
+}
+</script>
+</body>
+</html>
